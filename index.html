@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPTI - 主持人格测试</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #ffe6f0 0%, #f0f8ff 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border: 8px solid #ffc0d8;
+    border-radius: 32px;
+    padding: 48px 36px;
+    text-align: center;
+    box-shadow: 0 12px 36px rgba(255, 180, 210, 0.18);
+  }
+  .logo {
+    font-size: 64px;
+    font-weight: bold;
+    color: #ff8fab;
+    margin-bottom: 10px;
+  }
+  .title {
+    font-size: 30px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+  }
+  .slogan {
+    font-size: 16px;
+    color: #777;
+    margin-bottom: 40px;
+  }
+  .btn {
+    background: linear-gradient(90deg, #ff9ebb, #ffc0d8);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 44px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .progress {
+    height: 10px;
+    background: #fce4ec;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #ff9ebb, #ffc0d8);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .question {
+    font-size: 20px;
+    font-weight: 500;
+    margin: 26px 0 32px;
+    line-height: 1.6;
+  }
+  .option {
+    background: white;
+    border: 3px solid #ffd6e4;
+    border-radius: 20px;
+    padding: 18px;
+    margin: 12px 0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .option:hover {
+    border-color: #ff9ebb;
+    background: #fff5f8;
+  }
+  .result-name {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 22px 0;
+  }
+  .result-desc {
+    font-size: 16px;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .score-info {
+    font-size: 14px;
+    color: #999;
+    margin-bottom: 32px;
+  }
+  .page {
+    display: none;
+  }
+  .page.active {
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 首页 -->
+  <div class="page active" id="page1">
+    <div class="logo">CPTI</div>
+    <div class="title">主持人格测试</div>
+    <div class="slogan">你的舞台人格，一眼测透 ✨</div>
+    <button class="btn" onclick="goPage(2)">开始测试</button>
+  </div>
+
+  <!-- 答题页 -->
+  <div class="page" id="page2">
+    <div class="progress"><div class="progress-bar" id="bar"></div></div>
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+  </div>
+
+  <!-- 结果页 -->
+  <div class="page" id="page3">
+    <div style="font-size:16px; color:#ff8fab; font-weight:bold;">CPTI 测试结果</div>
+    <div class="result-name" id="rname"></div>
+    <div class="result-desc" id="rdesc"></div>
+    <div class="score-info" id="rscore"></div>
+    <button class="btn" onclick="restart()">再来一次</button>
+  </div>
+</div>
+
+<script>
+let current = 0, F = 0, C = 0, A = 0;
+const questions = [
+  {
+    q: "你走上舞台，发现话筒架比你高出一截。你会？",
+    o: [
+      { t: "踮脚够话筒：身高不够，气场来凑", s: { F: 0, C: 2, A: 1 } },
+      { t: "推走架子用手持：规矩是死的，我是活的", s: { F: 2, C: 1, A: 0 } },
+      { t: "蹲下对底座说话：这样也能听见吧？", s: { F: 3, C: -1, A: 2 } }
+    ]
+  },
+  {
+    q: "即兴抽到“早八”，3秒内第一句话？",
+    o: [
+      { t: "早八闹钟不是闹钟，是人生倒计时", s: { F: 1, C: 1, A: 2 } },
+      { t: "那咋了，我昨晚就没睡", s: { F: 3, C: 0, A: 1 } },
+      { t: "模仿闹钟：叮铃铃——再睡五分钟", s: { F: 2, C: -1, A: 3 } }
+    ]
+  },
+  {
+    q: "讲段子全场鸦雀无声，你会？",
+    o: [
+      { t: "认真问：这个笑话的墓志铭写好了吗？", s: { F: 2, C: 2, A: 2 } },
+      { t: "若无其事进入下一趴", s: { F: 0, C: 3, A: -1 } },
+      { t: "自己鼓掌：谢谢大家的沉默", s: { F: 3, C: 1, A: 3 } }
+    ]
+  },
+  {
+    q: "搭档突然忘词，你怎么办？",
+    o: [
+      { t: "即兴接话：没事，我也有今天", s: { F: 1, C: 3, A: 1 } },
+      { t: "对观众说：他需要充值内存", s: { F: 2, C: 2, A: 2 } },
+      { t: "递话筒：证明自己的时候到了", s: { F: 0, C: 1, A: 3 } }
+    ]
+  },
+  {
+    q: "30秒无道具才艺，你会？",
+    o: [
+      { t: "朗诵《舞台上的蚊子》", s: { F: 2, C: 1, A: 3 } },
+      { t: "无声呐喊：只做口型不出声", s: { F: 3, C: -1, A: 2 } },
+      { t: "眼神凝视3秒：用眼神记住我", s: { F: 1, C: 2, A: 1 } }
+    ]
+  }
+];
+
+function goPage(n) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page" + n).classList.add("active");
+  if (n === 2) loadQuestion();
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  document.getElementById("question").innerText = q.q;
+  document.getElementById("options").innerHTML = q.o.map((opt, i) =>
+    `<div class="option" onclick="select(${i})">${opt.t}</div>`
+  ).join("");
+  document.getElementById("bar").style.width = ((current + 1) / questions.length * 100) + "%";
+}
+
+function select(i) {
+  const s = questions[current].o[i].s;
+  F += s.F; C += s.C; A += s.A;
+  current++;
+  current < questions.length ? loadQuestion() : showResult();
+}
+
+function showResult() {
+  const results = [
+    { name: "🎤 麦克风本风", desc: "全能舞台王者！控场、发疯、抽象三项拉满，天生主持人！", cond: F >= 12 && C >= 11 && A >= 12 },
+    { name: "📢 已读乱回型控场王", desc: "控场稳、反应快，全场节奏你说了算！", cond: F >= 8 && C >= 9 && A >= 8 },
+    { name: "🔥 那咋了型即兴战神", desc: "即兴天花板，遇事不慌，张口就来！", cond: F >= 10 && C >= 9 && A <= 8 },
+    { name: "🐱 哈基米式氛围组", desc: "可爱又搞笑，全场气氛担当！", cond: F >= 5 && F <= 9 && C <= 5 && A >= 10 },
+    { name: "🏆 金声奖潜力股", desc: "均衡实力派，稳重又有梗！", cond: F >= 5 && F <= 9 && C >= 6 && C <= 8 && A >= 5 && A <= 9 },
+    { name: "🧊 沉默的水壶", desc: "冷静淡定，低调实力派控场大佬！", cond: F <= 4 && C >= 9 && A <= 4 },
+    { name: "🧠 赛博念经师", desc: "脑洞清奇，风格独特，过目不忘！", cond: F <= 5 && C >= 6 && C <= 8 && A >= 9 },
+    { name: "🌙 冰箱里的月光诗人", desc: "文艺又抽象，氛围感拉满！", cond: F >= 6 && F <= 9 && C >= 6 && C <= 8 && A >= 12 }
+  ];
+  const res = results.find(r => r.cond) || results[4];
+  document.getElementById("rname").innerText = res.name;
+  document.getElementById("rdesc").innerText = res.desc;
+  document.getElementById("rscore").innerText = `发疯 F：${F}｜控场 C：${C}｜抽象 A：${A}`;
+  goPage(3);
+}
+
+function restart() {
+  current = 0; F = 0; C = 0; A = 0;
+  goPage(1);
+}
+</script>
+</body>
+</html>
